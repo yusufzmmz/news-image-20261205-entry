@@ -1,19 +1,27 @@
-// The World in One Day — Saturday 5 December 2026 (broadsheet revision).
-// A newspaper front page of the day's world news, drawn entirely in code:
-// an RGBA pixel buffer, a 5x7 bitmap font rendered bold (every stroke drawn
-// twice, offset 1px, so headlines survive a 300px downscale), a drawn scene
-// for each of the 13 pictured stories, a world map in true equirectangular
-// aspect, and a PNG written with node:zlib. No network, no assets, no
-// randomness, no clock — two runs are byte-identical.
+// The World in One Day — Saturday 5 December 2026 (broadsheet refresh,
+// 6 December 2026). A newspaper front page of the day's world news, drawn
+// entirely in code: an RGBA pixel buffer, a 5x7 bitmap font rendered bold
+// (every stroke drawn twice, offset 1px, so headlines survive a 300px
+// downscale), a drawn scene for each of the 13 pictured stories, a world
+// map in true equirectangular aspect, and a PNG written with node:zlib. No
+// network, no assets, no randomness, no clock — two runs are byte-identical.
 //
 // Composition: masthead, date headline, ticker, three large lead cards,
 // ten medium cards in two rows of five, then a map with pins for the 13
 // pictured stories beside an "also on Saturday" list of 13 briefs, a date
 // check naming the stories left out as not-5-December, and a status legend.
 // 26 stories, 6 continents. Every story happened or was first reported on
-// Saturday 5 December 2026 (some time zone); the facts were cross-checked
-// against Reuters, AP, BBC, CNN and Al Jazeera reporting of that day on
-// 6 December 2026 before a line of this revision was drawn.
+// Saturday 5 December 2026 (some time zone), refreshed on 6 December with
+// the developments that overtook the 5 December leads: the Gambia count
+// (Barrow ahead in the early count), the Reko Diq aftermath (Barrick halts
+// all work), the coalition's Saturday-night reply strikes on Sanaa, and
+// China's asteroid sampling. Two 4-December items the revision 2 build
+// carried (the EU air-defence payout, the Papua toll) were dropped and are
+// named in the date check. The Abu Dhabi GP race had not run yet at build
+// time (lights out 20:00 WIB, 6 December), so Hadjar's 5 December pole
+// stands. Facts were cross-checked against Reuters, AP, BBC, CNN, Al
+// Jazeera, AFP and CNSA reporting on 6 December 2026 before a line of this
+// refresh was drawn.
 import { deflateSync } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -49,8 +57,6 @@ const GLYPH: Record<string, number[]> = {
   "&": [12, 18, 20, 8, 21, 18, 13], "=": [0, 0, 14, 0, 14, 0, 0],
   "·": [0, 0, 12, 12, 0, 0, 0],
 };
-
-// ------------------------------------------------------------- raster -----
 
 // ------------------------------------------------------------- raster -----
 type RGB = [number, number, number];
@@ -378,6 +384,7 @@ function sceneStrip(name: string, x: number, y: number, w: number, h: number): v
       break;
   }
 }
+
 const CONTINENTS: [number, number][][] = [
   [[-168, 66], [-155, 71], [-140, 70], [-128, 71], [-115, 72], [-100, 72],
    [-88, 74], [-78, 72], [-70, 68], [-65, 62], [-55, 52], [-60, 46],
@@ -465,8 +472,8 @@ const LEADS: Lead[] = [
     src: "REUTERS", status: "CONFIRMED", scolor: GREEN },
   { n: 2, scene: "mine", kicker: "PAKISTAN - ATTACK", kcolor: RED, chip: "8 KILLED",
     head: "SIEGE ENDS: 8 HOSTAGES DEAD",
-    expl: "BLF RAID ON REKO DIQ CAMP ENDED BY TROOPS. 1 AUSTRALIAN, 2 SOUTH AFRICANS AMONG THE DEAD",
-    src: "AP - BBC", status: "CONFIRMED", scolor: GREEN },
+    expl: "BLF RAID ENDED BY TROOPS. BARRICK HALTS WORK; 3 FOREIGNERS DEAD",
+    src: "AP - CNN", status: "CONFIRMED", scolor: GREEN },
   { n: 3, scene: "camps", kicker: "GAZA - HUMANITARIAN", kcolor: TEAL, chip: "12 CAMPS",
     head: "STORMS FLOOD 12 GAZA CAMPS",
     expl: "RAIN SWAMPED 12 CAMPS, HITTING 4,000+ PEOPLE. WHO WARNS FLOODS DRIVE MENINGITIS",
@@ -478,7 +485,7 @@ const MIDS: Mid[] = [
     head: "HASAN EXECUTED FIRING SQUAD", expl: "KILLED 13 THERE IN 2009; FIRST SINCE 1961",
     src: "AP", status: "CONFIRMED", scolor: GREEN },
   { n: 5, scene: "gambia", kicker: "GAMBIA - VOTE", kcolor: GREEN, chip: "OFFICIAL", chipStatus: true,
-    head: "GAMBIA COUNTS MARBLE VOTES", expl: "BARROW SEEKS 3RD TERM; RESULTS SUNDAY",
+    head: "GAMBIA COUNTS MARBLE VOTES", expl: "BARROW LEADS EARLY COUNT; RESULT SUNDAY",
     src: "IEC", status: "OFFICIAL", scolor: BLUE },
   { n: 6, scene: "houthi", kicker: "SAUDI - YEMEN", kcolor: RED, chip: "REPORTED", chipStatus: true,
     head: "HOUTHI MISSILE HITS PORT PIER", expl: "DAMAGE LIMITED AND NO ONE INJURED",
@@ -507,7 +514,7 @@ const MIDS: Mid[] = [
 ];
 const BRIEFS: [string, string][] = [
   ["KANIV DAM DAMAGED; TRAFFIC HALTED", "GOVERNOR"],
-  ["EU AIR-DEFENCE FUND: EUR 1.79BN", "EU"],
+  ["CHINA SAMPLES ASTEROID 2016 HO3", "CNSA"],
   ["1,000+ MINE STAFF EVACUATED", "AP"],
   ["HOUTHIS TARGET RIYADH, 3RD NIGHT", "AL JAZEERA"],
   ["MI6 CHIEF: 600,000+ RUSSIANS DEAD", "DOHA"],
@@ -518,7 +525,7 @@ const BRIEFS: [string, string][] = [
   ["SUDAN: 19M FACE ACUTE HUNGER", "UN"],
   ["JAPAN EYES Y43TN DEFENCE PLAN", "REUTERS"],
   ["BITCOIN FALLS 13% TO $44,700", "COINDESK"],
-  ["PAPUA: 64 DEAD, 11,111 DISPLACED", "POLICE"],
+  ["COALITION STRIKES SANAA IN REPLY", "AFP"],
 ];
 
 // ------------------------------------------------------------- layout -----
@@ -623,7 +630,9 @@ for (const [lo, la] of PINS) {
 }
 drawTextA("PINS MARK THE 13 PICTURED STORIES", MAP_X, 900, 2, GREY, false, 12);
 drawTextA("DATE CHECK - NOT 5 DEC, SO LEFT OUT:", MAP_X, 920, 2, RED, true, 12);
-drawTextA("SYDNEY HEAT, WONG APPEAL, F-16 (4 DEC)", MAP_X, 936, 2, INK, false, 12);
+const DATE_CHECK = "SYDNEY HEAT, WONG, F-16, EU FUND, PAPUA";
+if (MAP_X + measureA(DATE_CHECK, 2, 12) > 518) warnings.push("date check line collides with briefs column");
+drawTextA(DATE_CHECK, MAP_X, 936, 2, INK, false, 12);
 
 // Bottom right: also on Saturday.
 fillRect(509, MAP_Y, 1, 222, LINEC);
@@ -647,6 +656,7 @@ if (warnings.length > 0) {
   for (const w of warnings) console.error("FIT WARNING: " + w);
   throw new Error(`${warnings.length} text-fit problem(s); fix copy before submit`);
 }
+
 // ------------------------------------------------------------------ PNG ---
 const CRC_TABLE = (() => {
   const t = new Int32Array(256);
